@@ -4,7 +4,7 @@ Tags: recaptcha, woocommerce recaptcha, register recaptcha, contact form 7 recap
 Requires at least: 4.5
 Requires PHP: 7.1
 Tested up to: 7.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -90,7 +90,7 @@ Here are some useful hooks to help developers integrate Invisible reCaptcha with
 `
 - INVISIBLE_RECAPTCHA_OVERRIDE - define as true to treat every request as valid (e.g. automated tests, staging) or as false to treat every request as invalid. Leave undefined for normal behavior.
 `
-> **Examples of using  Invisible reCaptcha hooks**
+> **Examples of using Invisible reCaptcha hooks**
 
 - Add Invisible reCaptcha into any form
 `
@@ -138,6 +138,10 @@ See all [reCaptcha Language Codes](https://developers.google.com/recaptcha/docs/
 * In accordance with current best practices, the custom CSS feature is no longer supported in this plugin. Before updating to v1.3.0+, make a copy of any custom CSS you have defined in Invisible Recaptcha settings, and use a different method to load it on the frontend of your site.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fixed forms being marked as spam with a missing reCAPTCHA token on the second submit: the widget is now rendered again when a form is replaced or added after the page loads (Gravity Forms AJAX validation errors, multi-page forms and confirmations, popups and page builders).
+* A failure while rendering one form no longer disables reCAPTCHA for the other forms on the page.
 
 = 1.3.2 =
 * Fixed conflict with two-factor authentication plugins (Wordfence, Two Factor and others): the second step of the login no longer requires a new reCAPTCHA token. A short-lived hash tied to the user is issued once reCAPTCHA has passed.
