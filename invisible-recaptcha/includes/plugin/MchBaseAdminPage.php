@@ -7,7 +7,6 @@ namespace  InvisibleReCaptcha\MchLib\Plugin;
 
 use InvisibleReCaptcha\MchLib\Modules\MchBaseAdminModule;
 use InvisibleReCaptcha\MchLib\Modules\MchGroupedModules;
-use InvisibleReCaptcha\MchLib\Modules\MchModulesController;
 use InvisibleReCaptcha\MchLib\Utils\MchHtmlUtils;
 use InvisibleReCaptcha\MchLib\Utils\MchUtils;
 use InvisibleReCaptcha\MchLib\Utils\MchValidator;
@@ -30,7 +29,6 @@ abstract class MchBaseAdminPage
 	private $pluginSlug           = null;
 	private $adminScreenId        = null;
 	private $groupModulesList     = null;
-	private $pageLayoutColumns    = null;
 	private $renderModulesInSubTabs = null;
 
 	private $arrActiveAdminModules = null;
@@ -43,7 +41,6 @@ abstract class MchBaseAdminPage
 		$this->pluginSlug             = $pluginSlug;
 		$this->groupModulesList       = array();
 		$this->arrActiveAdminModules     = array();
-		$this->pageLayoutColumns      = 1;
 
 
 		add_action('current_screen', array($this, 'registerModulesSettingsSections'), 10);
@@ -51,15 +48,6 @@ abstract class MchBaseAdminPage
 		add_action('current_screen', array($this, 'saveModulesNetworkSettingsOptions'), 11);
 
 		add_action('admin_notices',  array($this, 'displayAdminNotices'));
-	}
-
-	protected function setPageLayoutColumns($pageLayoutColumns)
-	{
-		$this->pageLayoutColumns = $pageLayoutColumns;
-	}
-	protected function getPageLayoutColumns()
-	{
-		return $this->pageLayoutColumns;
 	}
 
 	public function shouldRenderModulesInSubTabs()
@@ -179,7 +167,7 @@ abstract class MchBaseAdminPage
 	}
 
 
-	protected function getSubTabModuleKey($groupModuleIndex = 0)
+	public function getSubTabModuleKey($groupModuleIndex = 0)
 	{
 		if(!$this->shouldRenderModulesInSubTabs())
 			return null;
@@ -219,8 +207,6 @@ abstract class MchBaseAdminPage
 
 	public function registerModulesSettingsSections()
 	{
-
-		add_action('load-' . $this->adminScreenId, array($this, 'registerPageMetaBoxes'));
 
 		foreach($this->groupModulesList as $groupIndex => $groupedModules)
 		{
@@ -290,23 +276,34 @@ abstract class MchBaseAdminPage
 
 	}
 
-	public function renderGroupModulesSettings(?MchBaseAdminPage $pageObject, $groupIndex = null)
+	/**
+	 * @return MchBaseAdminModule[]
+	 */
+	public function getGroupAdminModules($groupIndex = 0)
 	{
-		if ($pageObject === null) {
-			return;
-		}
-		if(!is_numeric($groupIndex))
-		{
-			foreach ( func_get_args() as $receivedArgument )
-			{
-				if ( !is_array($receivedArgument) || !isset( $receivedArgument['args'] ) || !is_numeric($receivedArgument['args']))
-					continue;
+		if(empty($this->groupModulesList[$groupIndex]))
+			return array();
 
-				$groupIndex = $receivedArgument['args'];
-				break;
+		$arrAdminModules = array();
+		foreach ( (array)$this->groupModulesList[$groupIndex]->getGroupedModules() as $adminModuleInstance )
+		{
+			if ( $adminModuleInstance instanceof MchBaseAdminModule ) {
+				$arrAdminModules[] = $adminModuleInstance;
 			}
 		}
 
+		return $arrAdminModules;
+	}
+
+	public function getModuleSettingsUrl(MchBaseAdminModule $adminModuleInstance)
+	{
+		return add_query_arg( array(
+				'modulekey' => rawurlencode($adminModuleInstance->getSettingKey()),
+		), $this->getAdminUrl() );
+	}
+
+	public function renderGroupModulesSettings($groupIndex = 0)
+	{
 		if(empty($this->groupModulesList[$groupIndex]))
 			return;
 
@@ -316,50 +313,13 @@ abstract class MchBaseAdminPage
 		$subTabModuleKey = $this->getSubTabModuleKey($groupIndex);
 		$activeAdminModuleInstance = null;
 
-		if(!empty($subTabModuleKey))
+		foreach ( $this->getGroupAdminModules($groupIndex) as $adminModuleInstance )
 		{
-			//MchWpUtils::doAction(self::ACTION_BEFORE_RENDER_SUBTABS, $this);
-
-			echo '<ul id="" class="mch-module-tabs">';
-
-			foreach ( $this->groupModulesList as $index => $groupedModules )
-			{
-				if($groupIndex != $index)
-					continue;
-
-				foreach ( (array)$groupedModules->getGroupedModules() as $moduleIndex => $adminModuleInstance )
-				{
-					if ( ! ( $adminModuleInstance instanceof MchBaseAdminModule ) ) {
-						continue;
-					}
-
-					$arrClasses = array();
-					if ( $subTabModuleKey === $adminModuleInstance->getSettingKey() ) {
-						$arrClasses[] = 'active';
-						$activeAdminModuleInstance = $adminModuleInstance;
-					}
-
-					$classAttribute = implode( ' ', $arrClasses );
-
-					$moduleSettingsUrl = esc_url( add_query_arg( array(
-							'modulekey' => $adminModuleInstance->getSettingKey(),
-					), $this->getAdminUrl() ) );
-
-					$subTabName = MchModulesController::getModuleDisplayNameByInstance($adminModuleInstance);
-
-					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
-					$subTabName = apply_filters(self::FILTER_MODULE_SUBTAB_NAME, $subTabName, $adminModuleInstance, $this);
-
-					echo '<li class="' . esc_attr($classAttribute) . '"> <a href="' . esc_url($moduleSettingsUrl) . '">' . esc_html($subTabName);
-
-					echo '</a><span></span></li>';
-
-				}
+			if ( $subTabModuleKey === $adminModuleInstance->getSettingKey() ) {
+				$activeAdminModuleInstance = $adminModuleInstance;
+				break;
 			}
-
-			echo '</ul>';
 		}
-
 
 		if ( ! ( $activeAdminModuleInstance instanceof MchBaseAdminModule ) ) {
 			return;
@@ -396,7 +356,7 @@ abstract class MchBaseAdminPage
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 		do_action(self::ACTION_BEFORE_SETTINGS_FORM_SUBMIT_BUTTON, $this, $activeAdminModuleInstance);
 
-		submit_button();
+		echo '<p class="submit"><button type="submit" class="berrypress-btn berrypress-btn-primary">' . esc_html__('Save Changes', 'invisible-recaptcha') . '</button></p>';
 
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 		do_action(self::ACTION_AFTER_SETTINGS_FORM_SUBMIT_BUTTON, $this, $activeAdminModuleInstance);
@@ -410,61 +370,12 @@ abstract class MchBaseAdminPage
 
 	}
 
-	public function registerPageMetaBoxes()
-	{
-
-		foreach($this->groupModulesList as $groupIndex => $groupedModules)
-		{
-
-			add_meta_box(
-				$this->getSettingGroupId($groupIndex),
-				$groupedModules->getGroupTitle(),
-				array( $this, 'renderGroupModulesSettings' ),
-				$this->adminScreenId,
-				'advanced',
-				'core',
-				$groupIndex
-			);
-		}
-
-	}
-
 	public function renderPageContent()
 	{
-		wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
-		wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
-?>
-		<div id="poststuff">
-
-			<div id="post-body" class="metabox-holder columns-<?php echo(esc_attr($this->pageLayoutColumns)); ?>">
-				<div id="postbox-container-2" class="postbox-container mch-left-side-holder">
-				<?php
-					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-					do_action( 'mch-admin-page-top', $this );
-
-					do_meta_boxes($this->adminScreenId, 'top', $this );
-					do_meta_boxes($this->adminScreenId, 'normal', $this );
-
-					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-					do_action( 'mch-admin-page-middle', $this );
-
-					do_meta_boxes($this->adminScreenId, 'advanced', $this ); // $this is sent as first argument to add_meta_box callback function (renderGroupModulesSettings in my case)
-
-					do_meta_boxes($this->adminScreenId, 'bottom', $this );
-
-					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-					do_action( 'mch-admin-page-bottom', $this );
-				?>
-				</div>
-
-				<div id="postbox-container-1" class="postbox-container mch-right-side-holder">
-
-				<?php do_meta_boxes($this->adminScreenId, 'side', null ); ?>
-				
-				</div>
-			</div>
-		</div>
-		<?php
+		foreach(array_keys($this->groupModulesList) as $groupIndex)
+		{
+			$this->renderGroupModulesSettings($groupIndex);
+		}
 	}
 
 	protected function getSettingGroupId($moduleListGroupIndex)
@@ -544,7 +455,20 @@ abstract class MchBaseAdminPage
 			$this->do_settings_fields( $page, $section['id'] );
 
 			echo '</table>';
+
+			if ( is_array( $section['callback'] ) && is_callable( array( $section['callback'][0], 'renderModuleSettingsSectionFooter' ) ) ) {
+				$section['callback'][0]->renderModuleSettingsSectionFooter( $section );
+			}
 		}
+	}
+
+	private function outputTooltipHtml(array $fieldInfo)
+	{
+		if ( empty( $fieldInfo['Tooltip'] ) ) {
+			return '';
+		}
+
+		echo ' <span class="berrypress-doc-note" data-bp-tooltip="' . esc_attr($fieldInfo['Tooltip']) . '" aria-label="' . esc_attr($fieldInfo['Tooltip']) . '" role="note" tabindex="0"><i class="berrypress-icon-info"></i></span>';
 	}
 
 	private function do_settings_fields($page, $section)
@@ -553,23 +477,53 @@ abstract class MchBaseAdminPage
 		if ( ! isset( $wp_settings_fields[$page][$section] ) )
 			return;
 
+		$isCheckboxRowOpen = false;
+
 		foreach ( (array) $wp_settings_fields[$page][$section] as $field )
 		{
+			$fieldInfo  = (array) reset( $field['args'] );
+			$isCheckbox = isset( $fieldInfo['InputType'] ) && 'checkbox' === $fieldInfo['InputType'];
+
+			// Consecutive checkboxes share one row: group name in the header cell, one field per checkbox
+			if ( $isCheckbox && $isCheckboxRowOpen ) {
+				call_user_func($field['callback'], $field['args']);
+				continue;
+			}
+
+			if ( $isCheckboxRowOpen ) {
+				echo '</td></tr>';
+				$isCheckboxRowOpen = false;
+			}
 
 			echo '<tr';
 			if ( ! empty( $field['args']['class'] ) ) {
 				echo ' class="' . esc_attr( $field['args']['class'] ) . '"';
 			}
 			echo '>';
-			if ( ! empty( $field['args']['label_for'] ) ) {
-				echo '<th scope="row"><label for="' . esc_attr( $field['args']['label_for'] ) . '">' . esc_html($field['title']) . '</label></th>';
+			if ( $isCheckbox ) {
+				$groupTitle = ! empty( $fieldInfo['Group'] ) ? $fieldInfo['Group'] : __('Protected forms', 'invisible-recaptcha');
+				echo '<th scope="row">' . esc_html($groupTitle) . '</th>';
 			} else {
-				echo '<th scope="row">' . esc_html($field['title']) . '</th>';
+				// Same id as the input rendered by BaseAdminModule::renderModuleSettingsField()
+				$inputId = ! empty( $field['args']['label_for'] ) ? $field['args']['label_for'] : $section . '-' . key( $field['args'] );
+				echo '<th scope="row"><label for="' . esc_attr( $inputId ) . '">' . esc_html($field['title']) . '</label>';
+				$this->outputTooltipHtml($fieldInfo);
+				echo '</th>';
 			}
 			echo '<td>';
 			call_user_func($field['callback'], $field['args']);
+
+			if ( $isCheckbox ) {
+				$isCheckboxRowOpen = true;
+				continue;
+			}
+
 			echo '</td>';
 			echo '</tr>';
+		}
+
+		if ( $isCheckboxRowOpen ) {
+			echo '</td></tr>';
 		}
 	}
 

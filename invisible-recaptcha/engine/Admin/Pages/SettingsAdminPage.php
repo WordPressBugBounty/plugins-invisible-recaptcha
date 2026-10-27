@@ -29,13 +29,15 @@ class SettingsAdminPage extends BaseAdminPage
 		$this->registerGroupedModules(array(new MchGroupedModules(__('Invisible reCaptcha Settings', 'invisible-recaptcha'), $arrGroupedModules)));
 
 
-		MchWpUtils::addActionHook(self::ACTION_AFTER_SETTINGS_FORM_SUBMIT_BUTTON, function($adminPage, $adminModuleInstance){
+		MchWpUtils::addActionHook(self::ACTION_SETTINGS_FORM_BEFORE_FIELDS, function($adminPage, $adminModuleInstance){
 			if(!$adminModuleInstance instanceof SettingsAdminModule)
 				return;
 
-			echo '<div style="padding: 3px 8px; text-align: justify; border-left: 4px solid #428bca">
-					<p style="font-size:14px; margin: 0 0 10px; padding: 0">Make sure your API keys are whitelisted by Google for the new Invisible reCaptcha!</p>
-					<p style="font-size:14px; margin: 0; padding: 0">For a while, it is possible that Google will show the captcha challenge when the form is submitted. This will slowly go away!</p>
+			echo '<div class="berrypress-notice berrypress-notice-info">
+					<div>
+						<p>' . esc_html__('Make sure your API keys are whitelisted by Google for the new Invisible reCaptcha!', 'invisible-recaptcha') . '</p>
+						<p>' . esc_html__('For a while, it is possible that Google will show the captcha challenge when the form is submitted. This will slowly go away!', 'invisible-recaptcha') . '</p>
+					</div>
 				</div>';
 		}, 10, 2);
 

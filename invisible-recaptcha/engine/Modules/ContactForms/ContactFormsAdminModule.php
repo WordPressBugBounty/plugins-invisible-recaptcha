@@ -26,13 +26,13 @@ class ContactFormsAdminModule extends BaseAdminModule
 
 			self::OPTION_CF7_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Protection for Contact Form 7', 'invisible-recaptcha'),
+				'LabelText'  => __('Contact Form 7', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX,
 			),
 			
 			self::OPTION_GF_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Protection for Gravity Forms', 'invisible-recaptcha'),
+				'LabelText'  => __('Gravity Forms', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX,
 			),
 			
@@ -40,7 +40,7 @@ class ContactFormsAdminModule extends BaseAdminModule
 				'Value'      => null,
 				'LabelText'  => __('Excluded Gravity Forms IDs', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_TEXT,
-				'Description' => __('A list of comma separated Gravity Forms IDs which should not be protected by Invisible reCaptcha', 'invisible-recaptcha'),
+				'Tooltip'     => __('A list of comma separated Gravity Forms IDs which should not be protected by Invisible reCaptcha', 'invisible-recaptcha'),
 			),
 		
 		);
@@ -71,12 +71,6 @@ class ContactFormsAdminModule extends BaseAdminModule
 	}
 
 
-	public function renderModuleSettingsSectionHeader( array $arrSectionInfo ) {
-		echo '<div class="mch-settings-section-header">
-				<h3>'.esc_html__('Contact Forms Protection Settings', 'invisible-recaptcha').'</h3>
-			</div>';
-	}
-	
 	
 	public function renderModuleSettingsField(array $arrSettingsField)
 	{
@@ -86,37 +80,7 @@ class ContactFormsAdminModule extends BaseAdminModule
 		
 		
 		
-		add_filter($this->getFieldAttributesFilterName($fieldKey) . '-output-html', function( $outputHtml, $arrAttr ) use ($fieldKey, $fieldValue){
-			
-			
-			$additionalOutput = '';
-			
-			if($fieldKey === ContactFormsAdminModule::OPTION_CF7_PROTECTION_ENABLED)
-			{
-				$additionalOutput = '<p class="description" style="float:left; margin:0 0 0 15px;">
-					<span style = "vertical-align: top; display:inline-block; margin-top: 22px;">Offers protection for all forms built with <a href = "https://wordpress.org/plugins/contact-form-7/">Contact Form 7</a></span>
-				</p>';
-			}
-			
-			if($fieldKey === ContactFormsAdminModule::OPTION_GF_PROTECTION_ENABLED)
-			{
-				$additionalOutput = '<p class="description" style="float:left; margin:0 0 0 15px;">
-					<span style = "vertical-align: top; display:inline-block; margin-top: 22px;">Offers protection for all forms built with <a href = "http://www.gravityforms.com/">Gravity Forms</a></span>
-				</p>';
-				
-			}
-			
-			return  $outputHtml .$additionalOutput;
-			
-			
-		}, 10, 2);
-		
-		
 		MchWpUtils::addFilterHook($this->getFieldAttributesFilterName($fieldKey), function( $arrFieldAttributes ) use ($fieldKey, $fieldValue){
-			
-			if(!empty($arrFieldAttributes['type']) && $arrFieldAttributes['type'] === MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX) {
-				$arrFieldAttributes['style'] = 'float:left; margin-top: 26px;';
-			}
 			
 			if($fieldKey === ContactFormsAdminModule::OPTION_GF_EXCLUDED_FORM_IDS)
 			{
@@ -130,4 +94,14 @@ class ContactFormsAdminModule extends BaseAdminModule
 		
 		return parent::renderModuleSettingsField($arrSettingsField);
 	}
+
+	public function renderModuleSettingsSectionFooter( array $arrSectionInfo ) {
+		echo '<p class="description berrypress-section-footer">' . sprintf(
+			/* translators: 1: link to the Contact Form 7 plugin, 2: link to the Gravity Forms plugin */
+			esc_html__('Protects the forms added by %1$s and %2$s.', 'invisible-recaptcha'),
+			'<a href="https://wordpress.org/plugins/contact-form-7/" target="_blank" rel="noopener">Contact Form 7</a>',
+			'<a href="https://www.gravityforms.com/" target="_blank" rel="noopener">Gravity Forms</a>'
+		) . '</p>';
+	}
+
 }

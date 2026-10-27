@@ -27,25 +27,25 @@ class WordPressAdminModule extends BaseAdminModule
 
 			self::OPTION_LOGIN_FORM_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Login Form Protection', 'invisible-recaptcha'),
+				'LabelText'  => __('Login form', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX
 			),
 
 			self::OPTION_REGISTRATION_FORM_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Registration Form Protection', 'invisible-recaptcha'),
+				'LabelText'  => __('Registration form', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX
 			),
 
 			self::OPTION_COMMENTS_FORM_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Comments Form Protection', 'invisible-recaptcha'),
+				'LabelText'  => __('Comments form', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX
 			),
 
 			self::OPTION_FORGOT_PASSWD_FORM_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Forgot Password Form Protection', 'invisible-recaptcha'),
+				'LabelText'  => __('Forgot password form', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX
 			),
 
@@ -55,11 +55,6 @@ class WordPressAdminModule extends BaseAdminModule
 
 	}
 
-	public function renderModuleSettingsSectionHeader( array $arrSectionInfo ) {
-		echo '<div class="mch-settings-section-header">
-				<h3>'.esc_html__('WordPress Protection Settings', 'invisible-recaptcha').'</h3>
-			</div>';
-	}
 
 
 	public function validateModuleSettingsFields( $arrOptions ) {

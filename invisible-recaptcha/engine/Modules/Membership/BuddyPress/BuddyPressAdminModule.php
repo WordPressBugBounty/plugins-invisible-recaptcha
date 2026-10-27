@@ -28,7 +28,7 @@ class BuddyPressAdminModule extends BaseAdminModule
 
 			self::OPTION_REGISTRATION_FORM_PROTECTION_ENABLED  => array(
 				'Value'      => null,
-				'LabelText'  => __('Enable Registration Form Protection', 'invisible-recaptcha'),
+				'LabelText'  => __('Registration form', 'invisible-recaptcha'),
 				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX
 			),
 
@@ -45,18 +45,13 @@ class BuddyPressAdminModule extends BaseAdminModule
 
 		return $arrOptions;
 	}
-	
-	
-	public function renderModuleSettingsSectionHeader( array $arrSectionInfo ) {
-		echo '<div class="mch-settings-section-header">
-				<h3>
-				
-				<a style="text-decoration: none;" href="https://wordpress.org/plugins/buddypress/" target="_blank">
-					<span>BuddyPress</span>
-				</a>
-				'.esc_html__(' Protection Settings', 'invisible-recaptcha').'</h3>
-			</div>';
-	}
 
+	public function renderModuleSettingsSectionFooter( array $arrSectionInfo ) {
+		echo '<p class="description berrypress-section-footer">' . sprintf(
+			/* translators: %s: link to the plugin protected by this module */
+			esc_html__('Protects the forms added by %s.', 'invisible-recaptcha'),
+			'<a href="https://wordpress.org/plugins/buddypress/" target="_blank" rel="noopener">BuddyPress</a>'
+		) . '</p>';
+	}
 
 }

@@ -31,27 +31,29 @@ class SettingsAdminModule extends BaseAdminModule
 			self::OPTION_SITE_KEY  => array(
 				'Value'      => null,
 				'LabelText'  => __('Your Site Key', 'invisible-recaptcha'),
-				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_TEXT
+				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_TEXT,
+				'Tooltip'    => __('Generate the keys in the Google reCAPTCHA admin console. Choose reCAPTCHA v2 Invisible.', 'invisible-recaptcha')
 			),
 
 			self::OPTION_SECRET_KEY  => array(
 				'Value'      => true,
 				'LabelText'  => __('Your Secret Key', 'invisible-recaptcha'),
-				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_TEXT
+				'InputType'  => MchHtmlUtils::FORM_ELEMENT_INPUT_TEXT,
+				'Tooltip'    => __('The secret key from the same Google reCAPTCHA key pair. Keep it private.', 'invisible-recaptcha')
 			),
 
 			self::OPTION_LANGUAGE  => array(
 					'Value'      => null,
 					'LabelText'  => __('Language', 'invisible-recaptcha'),
 					'InputType'  => MchHtmlUtils::FORM_ELEMENT_SELECT,
-					'Description' => __('The language to be used by Google for Badge and Challenge(if it will be shown)', 'invisible-recaptcha')
+					'Tooltip'     => __('The language to be used by Google for Badge and Challenge (if shown).', 'invisible-recaptcha')
 			),
 
 			self::OPTION_BADGE_POSITION  => array(
 					'Value'      => 'bottomright',
 					'LabelText'  => __('Badge Position', 'invisible-recaptcha'),
 					'InputType'  => MchHtmlUtils::FORM_ELEMENT_SELECT,
-					'Description' => __('Reposition the reCaptcha badge.', 'invisible-recaptcha')
+					'Tooltip'     => __('Reposition the reCaptcha badge.', 'invisible-recaptcha')
 			),
 
 		);
@@ -60,11 +62,6 @@ class SettingsAdminModule extends BaseAdminModule
 
 	}
 
-	public function renderModuleSettingsSectionHeader( array $arrSectionInfo ) {
-		echo '<div class="mch-settings-section-header">
-				<h3>'.esc_html__('Invisible reCaptcha Settings', 'invisible-recaptcha').'</h3>
-			</div>';
-	}
 
 	public function validateModuleSettingsFields( $arrOptions )
 	{

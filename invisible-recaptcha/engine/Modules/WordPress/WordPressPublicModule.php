@@ -169,9 +169,11 @@ class WordPressPublicModule extends BasePublicModule
 	
 	private function maybeValidateBypassLoginRecaptchaHash($userId)
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- used for non-persistent hash validation
 		if (empty($_POST['invisible-recaptcha-bypass']) || !$userId) {
 			return false;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- used for non-persistent hash validation
 		$hash = sanitize_text_field(wp_unslash($_POST['invisible-recaptcha-bypass']));
 		return hash_equals($hash, wp_hash('invisible_recaptcha_bypass_'.$userId.floor(time() / 3600)))
 				|| hash_equals($hash, wp_hash('invisible_recaptcha_bypass_'.$userId.(floor(time() / 3600) - 1)));

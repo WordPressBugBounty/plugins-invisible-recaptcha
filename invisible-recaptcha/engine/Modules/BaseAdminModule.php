@@ -22,6 +22,13 @@ abstract class BaseAdminModule extends MchBaseAdminModule
 		//echo '<h3>' . __('WordPress General Settings', '') . '</h3><hr />';
 	}
 
+	/**
+	 * Rendered right after the settings table
+	 */
+	public function renderModuleSettingsSectionFooter(array $arrSectionInfo)
+	{
+	}
+
 	protected function sanitizeModuleSettings($arrSettingOptions)
 	{
 //		if(!is_array($arrSettingOptions))
@@ -137,9 +144,26 @@ abstract class BaseAdminModule extends MchBaseAdminModule
 			//$fieldOutputHtml .= '<i class="fa fa-info-circle uc-tooltip uc-help-tooltip" title="' . $arrSettingsField['HelpText'] . '"></i>';
 		}
 		
+		$isCheckbox = $arrFieldAttributes['type'] === MchHtmlUtils::FORM_ELEMENT_INPUT_CHECKBOX;
+
+		if($isCheckbox)
+		{
+			// The row title is the group name, so the checkbox carries its own label (BerryPress framework field)
+			echo '<div class="berrypress-field">';
+		}
+
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- html output, assumed to be escaped already
 		echo $fieldOutputHtml;
 
+		if($isCheckbox && !empty($arrSettingsField['LabelText']))
+		{
+			echo '<label for="' . esc_attr($arrFieldAttributes['id']) . '">' . esc_html($arrSettingsField['LabelText']) . '</label>';
+		}
+
+		if($isCheckbox)
+		{
+			echo '</div>';
+		}
 
 		if(!empty($arrSettingsField['Description']))
 		{

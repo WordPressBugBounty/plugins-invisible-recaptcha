@@ -10,6 +10,8 @@ use InvisibleReCaptcha\RequestHandler;
 
 class ContactFormsPublicModule extends BasePublicModule
 {
+	public $gfSpamReasons = [];
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -43,8 +45,33 @@ class ContactFormsPublicModule extends BasePublicModule
 				if( $selfInstance->isGFormExcluded($submittedForm['id']) )
 					return $isSpam;
 
-				return BasePublicModule::isRecaptchaValid() ? false : true;
+				$isValid = BasePublicModule::isRecaptchaValid();
 
+				if( !$isValid )
+					$selfInstance->gfSpamReasons[$submittedForm['id']] = RequestHandler::getLastFailureReason();
+
+				return $isValid ? false : true;
+
+			}, 10, 2);
+
+			MchWpUtils::addActionHook('gform_entry_created', function($entry, $form) use ($selfInstance){
+				$formId = !empty($form['id']) ? absint($form['id']) : 0;
+
+				if( $formId && empty($entry['id']) || empty($selfInstance->gfSpamReasons[$formId]) || $entry['status'] !== 'spam' || !class_exists('GFFormsModel') )
+					return;
+
+				\GFFormsModel::add_note(
+					$entry['id'],
+					0,
+					__('Invisible reCAPTCHA', 'invisible-recaptcha'),
+					sprintf(
+						// translators: %s = reason for reCAPTCHA failure
+						__('Marked as spam by Invisible reCAPTCHA. Reason: %s', 'invisible-recaptcha'),
+						$selfInstance->gfSpamReasons[$formId]
+					)
+				);
+
+				unset($selfInstance->gfSpamReasons[$formId]);
 			}, 10, 2);
 
 		}

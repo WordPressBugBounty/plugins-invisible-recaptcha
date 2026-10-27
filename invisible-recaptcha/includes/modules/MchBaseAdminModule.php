@@ -110,36 +110,19 @@ abstract class MchBaseAdminModule extends MchBaseModule
 		$arrSavedOptions = $this->getAllSavedOptions();
 
 
-		$htmlCode = '<div class = "mch-settings-message" style = "{holder-style}"><h3 style = "margin-bottom: 5px; padding: 6px 10px; line-height: 1.4">{message}</h3></div>';
-
+		// Classes come from the BerryPress framework notices (components/notices)
 		$arrMessageType = array(
-			'ErrorMessage'   => array(
-									'border-left:' => '4px solid #ce4844',
-									'background:'  => '#f2dede'
-								),
-
-			'SuccessMessage' => array(
-									'border-left:' => '4px solid #7ad03a',
-									'background:'    => '#dff0d8'
-								),
-
-			'WarningMessage' => array(
-									'border-left:' => '4px solid #ffba00',
-									'background:'    => '#fcf8e3'
-								),
+			'ErrorMessage'   => 'berrypress-notice-error',
+			'SuccessMessage' => 'berrypress-notice-success',
+			'WarningMessage' => 'berrypress-notice-warning',
 		);
 
-		foreach($arrMessageType as $messageType => $arrStyleInfo)
+		foreach($arrMessageType as $messageType => $noticeClass)
 		{
 			if(empty($arrSavedOptions[$messageType]))
 				continue;
 
-			$holderStyle = '';
-			foreach($arrStyleInfo as $styleKey => $value)
-				$holderStyle .= $styleKey . $value . ';';
-
-			$htmlCode = str_replace(array('{holder-style}', '{message}'), array($holderStyle, wp_filter_kses($arrSavedOptions[$messageType])), $htmlCode);
-			return $htmlCode;
+			return '<div class="berrypress-notice ' . esc_attr($noticeClass) . ' mch-settings-message" role="'.($messageType == 'ErrorMessage' ? 'alert' : 'status').'"><p>' . wp_filter_kses($arrSavedOptions[$messageType]) . '</p></div>';
 		}
 
 		return null;

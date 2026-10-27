@@ -7,19 +7,20 @@
  * @wordpress-plugin
  * Plugin Name: Invisible reCaptcha
  * Description: Integrate Google Invisible reCaptcha with WordPress.
- * Version: 1.3.3
+ * Version: 1.3.4
  * Requires PHP: 7.1
  * Author: BerryPress (previously: Mihai Chelaru)
  * Author URI: https://berrypress.com/?utm_source=invisible-recaptcha&utm_medium=link&utm_campaign=wp-plugin-author-uri
  * License: GPLv3+
  * Text Domain: invisible-recaptcha
+ * GitHub Plugin URI: BerryPress/invisible-recaptcha
  */
 
 defined('ABSPATH') || exit;
 
 final class InvisibleReCaptcha
 {
-	CONST PLUGIN_VERSION    = '1.3.3';
+	CONST PLUGIN_VERSION    = '1.3.4';
 	CONST PLUGIN_ABBR       = 'ic';
 	CONST PLUGIN_SLUG       = 'invisible-recaptcha';
 	CONST PLUGIN_NAME       = 'Invisible reCaptcha';

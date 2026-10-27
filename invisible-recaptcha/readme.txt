@@ -4,7 +4,7 @@ Tags: recaptcha, woocommerce recaptcha, register recaptcha, contact form 7 recap
 Requires at least: 4.5
 Requires PHP: 7.1
 Tested up to: 7.1
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,7 +63,7 @@ Check out the Invisible reCAPTCHA v2 Guide: [https://developers.google.com/recap
 
 1. Create a reCAPTCHA v2 site using the Invisible reCAPTCHA badge option: [https://www.google.com/recaptcha/admin/create](https://www.google.com/recaptcha/admin/create)
 2. Copy the Site Key and Secret Key from the Google reCAPTCHA admin console.
-3. In WordPress, go to Settings > Invisible reCaptcha > Settings.
+3. In WordPress, go to BerrySecure > Invisible reCaptcha.
 4. Enter your Site Key and Secret Key.
 5. Save the settings.
 6. In the settings, choose which forms should be protected by reCAPTCHA.
@@ -126,7 +126,9 @@ See all [reCaptcha Language Codes](https://developers.google.com/recaptcha/docs/
 
 > **Note: This plugin requires PHP 7.1 or higher to be activated.**
 
-== Upgrade Notice ==
+== Important Upgrade Notice ==
+
+View full changelog below.
 
 = 1.3.2 =
 * Requires PHP 7.1 or newer. Fixes the conflict with two-factor authentication plugins, adds support for wp_login_form(), and fixes several issues with Contact Form 7, Gravity Forms and WooCommerce.
@@ -138,6 +140,12 @@ See all [reCaptcha Language Codes](https://developers.google.com/recaptcha/docs/
 * In accordance with current best practices, the custom CSS feature is no longer supported in this plugin. Before updating to v1.3.0+, make a copy of any custom CSS you have defined in Invisible Recaptcha settings, and use a different method to load it on the frontend of your site.
 
 == Changelog ==
+
+= 1.3.4 =
+* Gravity Forms: when an entry is marked as spam because reCAPTCHA failed, an entry note now records the reason (for example a missing token, a Google error or a rejected token).
+* Redesigned admin screens using the BerryPress admin framework: the settings now live under the BerrySecure menu with tabs, plus a LoginBerry page.
+* Hardened the Google response handling: the HTTP status code is checked, invalid JSON no longer triggers warnings, and the returned error codes are sanitized.
+* Added a dismissable Black Friday promotion notice to the plugin's admin pages.
 
 = 1.3.3 =
 * Fixed forms being marked as spam with a missing reCAPTCHA token on the second submit: the widget is now rendered again when a form is replaced or added after the page loads (Gravity Forms AJAX validation errors, multi-page forms and confirmations, popups and page builders).
