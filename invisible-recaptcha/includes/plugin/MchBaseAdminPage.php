@@ -158,7 +158,8 @@ abstract class MchBaseAdminPage
 					continue;
 				}
 
-				$moduleNetworkOptions = isset($_REQUEST[$adminModuleInstance->getSettingKey()]) ? (array) sanitize_text_field(wp_unslash($_REQUEST[$adminModuleInstance->getSettingKey()])) : array();
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- an array of options; each value is sanitized in validateModuleSettingsFields()
+				$moduleNetworkOptions = isset($_REQUEST[$adminModuleInstance->getSettingKey()]) ? (array) wp_unslash($_REQUEST[$adminModuleInstance->getSettingKey()]) : array();
 				$adminModuleInstance->saveNetworkSettingOptions($moduleNetworkOptions);
 			}
 
@@ -502,7 +503,9 @@ abstract class MchBaseAdminPage
 			echo '>';
 			if ( $isCheckbox ) {
 				$groupTitle = ! empty( $fieldInfo['Group'] ) ? $fieldInfo['Group'] : __('Protected forms', 'invisible-recaptcha');
-				echo '<th scope="row">' . esc_html($groupTitle) . '</th>';
+				echo '<th scope="row">' . esc_html($groupTitle);
+				$this->outputTooltipHtml($fieldInfo);
+				echo '</th>';
 			} else {
 				// Same id as the input rendered by BaseAdminModule::renderModuleSettingsField()
 				$inputId = ! empty( $field['args']['label_for'] ) ? $field['args']['label_for'] : $section . '-' . key( $field['args'] );

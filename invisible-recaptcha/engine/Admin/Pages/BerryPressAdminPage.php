@@ -114,4 +114,12 @@ class BerryPressAdminPage extends BerryPressPage
 		<?php
 	}
 
+	public function footer()
+	{
+		?>
+		<p class="invisible-recaptcha-disclaimer"><?php esc_html_e('This plugin is not affiliated with or endorsed by Google.', 'invisible-recaptcha'); ?></p>
+		<?php
+		parent::footer();
+	}
+
 }

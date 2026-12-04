@@ -23,6 +23,14 @@ class PublicEngine extends MchBasePublicPlugin
 	{
 		parent::__construct();
 
+		// "Disable reCAPTCHA" setting: no widget, no script and no token validation anywhere.
+		// Third-party code using the public filters is told every request is valid.
+		if(self::isProtectionDisabled()){
+			add_filter('google_invre_is_valid_request_filter', '__return_true');
+			add_filter('google_invre_widget_output_html_filter', '__return_empty_string');
+			return;
+		}
+
 		foreach(array_keys((array)ModulesController::getRegisteredModules()) as $moduleName){
 			if(null !== ($moduleInstance = ModulesController::getPublicModuleInstance($moduleName)))
 				$moduleInstance->registerAttachedHooks();
@@ -35,13 +43,25 @@ class PublicEngine extends MchBasePublicPlugin
 	}
 
 
+	public static function isProtectionDisabled()
+	{
+		// Through ModulesController, which loads the module classes (they are not loaded yet in the constructor)
+		$settingsModule = ModulesController::getPublicModuleInstance(ModulesController::MODULE_SETTINGS);
+
+		return null !== $settingsModule && !empty($settingsModule->getOption(SettingsAdminModule::OPTION_PROTECTION_DISABLED));
+	}
+
 	public function enqueuePublicScriptsAndStyles()
 	{
+		if(self::isProtectionDisabled())
+			return;
 
-		$siteKey = wp_json_encode(SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_SITE_KEY), JSON_HEX_TAG);
-		$holderClassName = 	 wp_json_encode('.' . BasePublicModule::RECAPTCHA_HOLDER_CLASS_NAME, JSON_HEX_TAG);
+		$jsonSafetyFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+		$holderClassName = 	 wp_json_encode('.' . BasePublicModule::RECAPTCHA_HOLDER_CLASS_NAME, $jsonSafetyFlags);
 		$badgePosition   = SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_BADGE_POSITION);
 		$languageCode    = SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_LANGUAGE);
+		$isV3            = SettingsAdminModule::RECAPTCHA_VERSION_V3 === SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_RECAPTCHA_VERSION);
+		$siteKey         = wp_json_encode(SettingsPublicModule::getInstance()->getOption($isV3 ? SettingsAdminModule::OPTION_SITE_KEY_RECAPTCHAV3 : SettingsAdminModule::OPTION_SITE_KEY), $jsonSafetyFlags);
 
 		!has_filter('google_invre_language_code_filter')  ?: $languageCode  = apply_filters('google_invre_language_code_filter', $languageCode);
 		!has_filter('google_invre_badge_position_filter') ?: $badgePosition = apply_filters('google_invre_badge_position_filter', $badgePosition);
@@ -50,7 +70,7 @@ class PublicEngine extends MchBasePublicPlugin
 		if(empty($badgePosition) || !in_array($badgePosition, array('bottomright', 'bottomleft', 'inline'))){
 			$badgePosition = 'bottomright';
 		}
-		$badgePosition = wp_json_encode($badgePosition, JSON_HEX_TAG);
+		$badgePosition = wp_json_encode($badgePosition, $jsonSafetyFlags);
 
 		if(!empty($languageCode)){
 			$arrLanguages = SettingsAdminModule::getAvailableLanguages();
@@ -91,12 +111,12 @@ var renderInvisibleReCaptcha = function() {
                 if(null !== cf7SubmitElm && (typeof jQuery != 'undefined') ){
                     jQuery(cf7SubmitElm).off('click').on('click', function(clickEvt){
                         clickEvt.preventDefault();
-                        grecaptcha.execute(holderId);
+                        grecaptcha.execute(".($isV3 ? 'holderId, {action: \'submit\'}' : 'holderId').");
                     });
                 }
                 else
                 {
-                    frm.onsubmit = function (evt){evt.preventDefault();grecaptcha.execute(holderId);};
+                    frm.onsubmit = function (evt){evt.preventDefault();grecaptcha.execute(".($isV3 ? 'holderId, {action: \'submit\'}' : 'holderId').");};
                 }
             })(form, holder);
         } catch (err) {

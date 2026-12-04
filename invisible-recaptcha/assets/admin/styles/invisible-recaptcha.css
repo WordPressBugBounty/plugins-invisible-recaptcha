@@ -316,6 +316,9 @@
   font-size: 14px;
 }
 
+form.mch-module-settings-form {
+  --ic-th-width: 195px;
+}
 form.mch-module-settings-form.ic-settings input[type=text] {
   width: 390px;
 }
@@ -338,7 +341,7 @@ form.mch-module-settings-form p.submit {
 }
 form.mch-module-settings-form .form-table th {
   padding-top: 15px;
-  width: var(--ic-th-width, 170px);
+  width: var(--ic-th-width);
   font-weight: 500;
   color: #5A607F;
   text-transform: uppercase;
@@ -462,4 +465,9 @@ form.mch-module-settings-form .form-table td .berrypress-field:not(:last-child) 
   margin: 16px auto 0;
   color: #5A607F;
   font-size: 13px;
+}
+.invisible-recaptcha-disclaimer {
+  margin: 30px 0.5rem 0;
+  color: #5A607F;
+  font-size: 12px;
 }

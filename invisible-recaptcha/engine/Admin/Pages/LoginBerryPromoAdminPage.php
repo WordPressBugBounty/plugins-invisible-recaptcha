@@ -15,7 +15,7 @@ class LoginBerryPromoAdminPage extends BerryPressPage
 
 	public static function getUrl()
 	{
-		return admin_url('admin.php?page=' . self::PAGE_SLUG);
+		return self_admin_url('admin.php?page=' . self::PAGE_SLUG);
 	}
 
 	public function getNav()
@@ -52,7 +52,7 @@ class LoginBerryPromoAdminPage extends BerryPressPage
 
 	public function body()
 	{
-		$installUrl = admin_url('plugin-install.php?s=loginberry&tab=search&type=term');
+		$installUrl = self_admin_url('plugin-install.php?s=loginberry&tab=search&type=term');
 ?>
 		<div class="berrypress-addons-page berrypress-loginberry-promo">
 			<div class="berrypress-card berrypress-card-100 berrypress-loginberry-hero">

@@ -1,18 +1,23 @@
-=== Invisible reCaptcha ===
+=== Invisible reCaptcha v3 & v2 – for WordPress, WooCommerce & Contact Forms ===
 Contributors: berrypressjonhall, berrypress
-Tags: recaptcha, woocommerce recaptcha, register recaptcha, contact form 7 recaptcha, captcha
+Tags: recaptcha, recaptcha v3, woocommerce recaptcha, contact form 7 recaptcha, captcha
 Requires at least: 4.5
 Requires PHP: 7.1
 Tested up to: 7.1
-Stable tag: 1.3.4
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Use reCaptcha v2 by Google to combat spam at your login and registration forms, WooCommerce account forms, contact forms, and more!
+Invisible reCAPTCHA v3 and reCAPTCHA v2 by Google to stop spam on login, registration, comments, WooCommerce, Contact Form 7 and Gravity Forms.
 
 == Description ==
 
-Invisible reCaptcha for WordPress is an extremely powerful plugin which integrates the new [Invisible reCaptcha by Google](https://www.google.com/recaptcha/intro/invisible.html) with your WordPress site.
+Invisible reCaptcha for WordPress integrates [reCAPTCHA](https://developers.google.com/recaptcha) with your WordPress site. Choose the version that suits you:
+
+* **reCAPTCHA v2 Invisible** - no checkbox; suspicious visitors may be shown a challenge when they submit a form.
+* **reCAPTCHA v3** - never shows a challenge. Each submission gets a score from 0.0 (very likely a bot) to 1.0 (very likely a human), and submissions scoring below the minimum score you set are rejected.
+
+Full documentation: [https://berrypress.com/docs/invisible-recaptcha/](https://berrypress.com/docs/invisible-recaptcha/)
 
 **Notice:** As of version 1.3.0, this plugin is now maintained by [@berrypress](https://profiles.wordpress.org/berrypress/).
 
@@ -26,32 +31,35 @@ This plugin is not affiliated with or endorsed by Google.
 
 = Summary of features =
 
-**WordPress Invisible reCaptcha**
+**WordPress reCaptcha**
 
 	- Login form protection - annihilates Brute Force attacks
 	- Registration form protection
 	- Comments form protection
 	- Forgot Password form protection
 
-**WooCommerce Invisible reCaptcha**
+**WooCommerce reCaptcha**
 
 	- Login form protection
+	- Checkout form protection (coming soon!)
 	- Registration form protection
 	- Product Review form protection
 	- Lost Password form protection
 	- Reset Password form protection
 
-**Contact Form 7 Invisible reCaptcha**
+**Contact Form 7 reCaptcha**
 	- Protect your Contact Form 7 forms with Invisible reCaptcha
 
-**Gravity Forms Invisible reCaptcha**
+**Gravity Forms reCaptcha**
 	- Protect your Gravity Forms with Invisible reCaptcha
+	- Exclude specific forms from protection with the "Excluded Gravity Forms IDs" setting (a comma-separated list of form IDs)
+	- Entries that fail reCAPTCHA are marked as spam and get an entry note with the reason (for example a missing token, a Google error or a rejected token)
 
 **[Ultra Community](https://wordpress.org/plugins/ultra-community/) Invisible reCaptcha**
 	- Login form protection
 	- Registration form protection
 
-**BuddyPress Invisible reCaptcha**
+**BuddyPress reCaptcha**
 	- Protect your BuddyPress registration form with Invisible reCaptcha
 
 = Compatibility =
@@ -59,69 +67,42 @@ On a **WP Multisite** you can either activate the plugin network wide or on a si
 
 = How-To =
 
-Check out the Invisible reCAPTCHA v2 Guide: [https://developers.google.com/recaptcha/docs/invisible](https://developers.google.com/recaptcha/docs/invisible)
+See the full setup guide in the [documentation](https://berrypress.com/docs/invisible-recaptcha/).
 
-1. Create a reCAPTCHA v2 site using the Invisible reCAPTCHA badge option: [https://www.google.com/recaptcha/admin/create](https://www.google.com/recaptcha/admin/create)
-2. Copy the Site Key and Secret Key from the Google reCAPTCHA admin console.
+1. Create a reCAPTCHA site in the Google reCAPTCHA admin console: [https://www.google.com/recaptcha/admin/create](https://www.google.com/recaptcha/admin/create). Choose either reCAPTCHA v2 with the "Invisible reCAPTCHA badge" option ([v2 Invisible guide](https://developers.google.com/recaptcha/docs/invisible)) or reCAPTCHA v3 ([v3 guide](https://developers.google.com/recaptcha/docs/v3)), and add your site's domain.
+2. Copy the Site Key and Secret Key.
 3. In WordPress, go to BerrySecure > Invisible reCaptcha.
-4. Enter your Site Key and Secret Key.
-5. Save the settings.
-6. In the settings, choose which forms should be protected by reCAPTCHA.
-7. Visit a page containing a protected form and verify that the reCAPTCHA badge is displayed and that form submissions are working correctly.
+4. Select the reCAPTCHA Version that matches your keys, then enter the Site Key and Secret Key for that version. v2 and v3 keys are stored separately, so you can switch versions without losing either pair.
+5. For reCAPTCHA v3, optionally adjust the Minimum Score (default 0.5).
+6. Save the settings. The settings are not saved if the keys for the selected version are missing.
+7. In the settings tabs, choose which forms should be protected by reCAPTCHA.
+8. Visit a page containing a protected form and verify that the reCAPTCHA badge is displayed and that form submissions are working correctly.
+
+**Other settings**
+
+* **When reCAPTCHA Cannot Be Verified** - what to do when the Google reCAPTCHA service cannot be reached, times out or returns an invalid response: block the submission (default) or let it through.
+* **Disable reCAPTCHA** - temporarily turns off reCAPTCHA on all protected forms, for example while debugging, without losing your settings.
 
 = Extending Invisible reCaptcha =
-Here are some useful hooks to help developers integrate Invisible reCaptcha with any plugin or custom form
+Developers can add reCAPTCHA to any custom form and change how the plugin works with the hooks below. Examples are in the developer documentation: [Custom Forms](https://berrypress.com/docs/invisible-recaptcha/developers/custom-forms) and [Filters](https://berrypress.com/docs/invisible-recaptcha/developers/filters).
 
 **Actions**
-`
-- google_invre_render_widget_action - renders the recaptcha widget
-`
+
+* `google_invre_render_widget_action` - renders the reCAPTCHA widget; call it inside your form, before the closing tag
+
 **Filters**
-`
-- google_invre_is_valid_request_filter   - used to check if Google approved the request (returns bool true/false)
-- google_invre_widget_output_html_filter - used to change the recaptcha widget output
-- google_invre_language_code_filter      - used to change the badge/challenge language code
-- google_invre_badge_position_filter     - used to change the badge position (possible returning values are: 'bottomright', 'bottomleft', 'inline')
-- google_invre_ajax_submit_classnames    - used to change the CSS class names of submit buttons that trigger reCaptcha on AJAX forms (default: array('wpcf7-submit', 'invisible-recaptcha-do-submit'))
-- google_invre_is_gf_excluded            - used to exclude a Gravity Forms form from protection (receives bool $is_excluded and int $form_id)
-`
+
+* `google_invre_is_valid_request_filter` - whether Google approved the request; call it with `false` as the default value (always true while "Disable reCAPTCHA" is checked)
+* `google_invre_widget_output_html_filter` - returns the reCAPTCHA widget HTML as a string, for forms built as a string (call it with an empty string)
+* `google_invre_language_code_filter` - changes the badge/challenge language code
+* `google_invre_badge_position_filter` - changes the badge position (`bottomright`, `bottomleft` or `inline`)
+* `google_invre_min_score_filter` - changes the reCAPTCHA v3 minimum score (float from 0 to 1)
+* `google_invre_ajax_submit_classnames` - changes the CSS class names of submit buttons that trigger reCAPTCHA on AJAX forms (default: `wpcf7-submit`, `invisible-recaptcha-do-submit`)
+* `google_invre_is_gf_excluded` - excludes a Gravity Forms form from protection (receives bool `$is_excluded` and int `$form_id`)
 
 **Constants** (wp-config.php)
-`
-- INVISIBLE_RECAPTCHA_OVERRIDE - define as true to treat every request as valid (e.g. automated tests, staging) or as false to treat every request as invalid. Leave undefined for normal behavior.
-`
-> **Examples of using Invisible reCaptcha hooks**
 
-- Add Invisible reCaptcha into any form
-`
-Just call
-do_action('google_invre_render_widget_action');
-anywhere before form closing tag
-`
-
-- Validate form post request
-`
-$is_valid = apply_filters('google_invre_is_valid_request_filter', true);
-if( ! $is_valid )
-{
-	// handle error here
-}
-else
-{
-	// continue with your logic
-}
-`
-
-- Change the badge/challenge language code
-
-`
-add_filter( 'google_invre_language_code_filter', 'myprefix_change_recaptcha_language' );
-function myprefix_change_recaptcha_language($language_code){
-	$language_code = 'fr'; // French
-	return $language_code;
-}
-`
-See all [reCaptcha Language Codes](https://developers.google.com/recaptcha/docs/language)
+* `INVISIBLE_RECAPTCHA_OVERRIDE` - define as true to treat every request as valid (e.g. automated tests, staging) or as false to treat every request as invalid. Leave undefined for normal behavior.
 
 
 > **Note: This plugin requires PHP 7.1 or higher to be activated.**
@@ -129,6 +110,9 @@ See all [reCaptcha Language Codes](https://developers.google.com/recaptcha/docs/
 == Important Upgrade Notice ==
 
 View full changelog below.
+
+= 1.4.0 =
+* Adds reCAPTCHA v3 support. If you switch to v3, enter a v3 Site Key and Secret Key in the new v3 fields; your existing v2 keys are kept for v2. Settings can no longer be saved when the keys for the selected version are missing and reCAPTCHA is enabled.
 
 = 1.3.2 =
 * Requires PHP 7.1 or newer. Fixes the conflict with two-factor authentication plugins, adds support for wp_login_form(), and fixes several issues with Contact Form 7, Gravity Forms and WooCommerce.
@@ -140,6 +124,19 @@ View full changelog below.
 * In accordance with current best practices, the custom CSS feature is no longer supported in this plugin. Before updating to v1.3.0+, make a copy of any custom CSS you have defined in Invisible Recaptcha settings, and use a different method to load it on the frontend of your site.
 
 == Changelog ==
+
+= 1.4.0 =
+* Added reCAPTCHA v3 support: a reCAPTCHA Version setting (v2 Invisible or v3) and a Minimum Score setting for v3. Submissions with a score below the minimum, or with a token for a different action, are rejected.
+* Added separate Site Key and Secret Key fields for reCAPTCHA v3.
+* Added the "When reCAPTCHA Cannot Be Verified" setting to block (default) or allow submissions when the Google reCAPTCHA service cannot be reached, returns an HTTP error or an invalid response.
+* Added a "Disable reCAPTCHA" setting to temporarily turn off reCAPTCHA on all protected forms, for example while debugging.
+* The settings are no longer saved when reCAPTCHA is enabled and the Site Key or Secret Key of the selected version is missing, which previously could block every protected form, including the login form.
+* Fixed an issue on the WordPress login form: the login error "shake" animation is no longer added when the reCAPTCHA widget is rendered.
+* Multisite: fixed the settings not being saved in the Network Admin when the plugin is network activated.
+* Multisite: the site step of the network signup form (wp-signup.php) is now protected by reCAPTCHA as well, and a signup blocked by reCAPTCHA now shows an error message.
+* Multisite: when the plugin is network activated, the BerrySecure menu with the settings is now in the Network Admin, and individual sites no longer show a BerrySecure menu without the settings.
+* Fixed the old Settings > Invisible reCaptcha address showing "The requested page does not exist" on WordPress 7.2 instead of redirecting to the settings page.
+* WooCommerce: the lost password check no longer runs on the wp-login.php form, which could reject every request there when only the WooCommerce lost password protection was enabled. A reset password request blocked by reCAPTCHA now shows an error message instead of redirecting to the homepage.
 
 = 1.3.4 =
 * Gravity Forms: when an entry is marked as spam because reCAPTCHA failed, an entry note now records the reason (for example a missing token, a Google error or a rejected token).

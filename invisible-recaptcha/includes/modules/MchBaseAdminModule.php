@@ -56,6 +56,7 @@ abstract class MchBaseAdminModule extends MchBaseModule
 		update_site_option($this->getSettingKey(), $arrSettingOptions);
 
 		wp_safe_redirect(add_query_arg('updated', '1'));
+		exit; // The shutdown hook still runs and stores the save message for the next page load
 	}
 
 	public function saveOption($optionName, $optionValue, $forceBlogOption = true)

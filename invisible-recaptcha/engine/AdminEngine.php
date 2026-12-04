@@ -11,6 +11,7 @@ use InvisibleReCaptcha\Admin\Pages\BerryPressAdminPage;
 use InvisibleReCaptcha\Admin\Pages\LoginBerryPromoAdminPage;
 use InvisibleReCaptcha\Admin\Pages\SettingsAdminPage;
 use InvisibleReCaptcha\MchLib\Plugin\MchBaseAdminPlugin;
+use InvisibleReCaptcha\Modules\Settings\SettingsAdminModule;
 
 final class AdminEngine extends MchBaseAdminPlugin
 {
@@ -21,7 +22,10 @@ final class AdminEngine extends MchBaseAdminPlugin
 	protected function __construct()
 	{
 		require_once self::$PLUGIN_DIRECTORY_PATH . '/includes/berrypress-admin-framework/Page.php';
-		\BerryPressInvisibleReCaptcha\Admin\Page::maybeRegisterBerryPressAdminMenu();
+		// Network activated: the settings live in the Network Admin, so the BerryPress menu goes there and not on each site
+		$menuHook = self::isNetworkActivated() ? 'network_admin_menu' : 'admin_menu';
+
+		\BerryPressInvisibleReCaptcha\Admin\Page::maybeRegisterBerryPressAdminMenu($menuHook);
 
 		parent::__construct();
 
@@ -34,9 +38,11 @@ final class AdminEngine extends MchBaseAdminPlugin
 		add_filter('plugin_row_meta', array($this, 'addPluginRowMeta'), 10, 2);
 
 		// Late priority so the LoginBerry plugin, if installed, has already registered its own page
-		add_action('admin_menu', array($this, 'registerLoginBerryPromoPage'), 99);
+		add_action($menuHook, array($this, 'registerLoginBerryPromoPage'), 99);
 
-		// Depending on how WordPress resolves the old URL, it either denies access or reaches admin_init
+		// Depending on how WordPress resolves the old URL, it either denies access or reaches admin_init.
+		// Since WordPress 7.2 an unknown page fires wp_admin_page_not_found (404) before the access check.
+		add_action('wp_admin_page_not_found', array($this, 'redirectLegacySettingsPage'));
 		add_action('admin_page_access_denied', array($this, 'redirectLegacySettingsPage'));
 		add_action('admin_init', array($this, 'redirectLegacySettingsPage'));
 	}
@@ -63,6 +69,8 @@ final class AdminEngine extends MchBaseAdminPlugin
 		wp_localize_script('berrypress-ic-admin-page', 'berrypressIcAdminPage', array(
 			'dismissTopBarLabel' => __('Dismiss this notice', 'invisible-recaptcha'),
 		));
+
+		wp_add_inline_script('berrypress-ic-admin-page', SettingsAdminModule::getVersionFieldsToggleScript());
 
 		wp_enqueue_script(self::$PLUGIN_SLUG . '-bp-tooltip', self::$PLUGIN_URL . '/assets/admin/js/bp-tooltip' . $min . '.js', array(), self::$PLUGIN_VERSION, true);
 		wp_enqueue_style (self::$PLUGIN_SLUG . '-admin-style', self::$PLUGIN_URL . '/assets/admin/styles/invisible-recaptcha' . $min . '.css', array('berrypress-ic-admin-page'), self::$PLUGIN_VERSION);
@@ -138,7 +146,7 @@ final class AdminEngine extends MchBaseAdminPlugin
 	public function isLoginBerryPromoPageActive()
 	{
 		$currentScreen = get_current_screen();
-		return !empty($this->loginBerryPromoScreenId) && !empty($currentScreen->id) && $this->loginBerryPromoScreenId === $currentScreen->id;
+		return !empty($this->loginBerryPromoScreenId) && !empty($currentScreen->id) && ($this->loginBerryPromoScreenId === $currentScreen->id || $this->loginBerryPromoScreenId.'-network' === $currentScreen->id);
 	}
 
 	public function renderLoginBerryPromoPage()
@@ -173,11 +181,6 @@ final class AdminEngine extends MchBaseAdminPlugin
 
 	public function buildPluginMenu()
 	{
-		if(self::isNetworkActivated()){
-			parent::buildPluginMenu();
-			return;
-		}
-
 		$arrRegisteredPages = $this->getRegisteredAdminPages();
 		$adminFirstPage = reset($arrRegisteredPages);
 		if(false === $adminFirstPage)

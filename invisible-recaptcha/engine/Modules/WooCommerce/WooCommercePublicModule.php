@@ -125,6 +125,11 @@ class WooCommercePublicModule extends BasePublicModule
 			if(!$shouldAllow || is_wp_error($shouldAllow))
 				return $shouldAllow;
 
+			// allow_password_reset also runs for wp-login.php and other callers of retrieve_password(); only check the WooCommerce form
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the nonce, this only checks which form was sent
+			if(!isset($_POST['wc_reset_password'], $_POST['user_login']))
+				return $shouldAllow;
+
 			return BasePublicModule::isRecaptchaValid();
 
 		}, PHP_INT_MAX);
@@ -136,17 +141,19 @@ class WooCommercePublicModule extends BasePublicModule
 	{
 		MchWpUtils::addActionHook('woocommerce_resetpassword_form', function(){WooCommercePublicModule::getInstance()->renderReCaptchaHolderHtmlCode();}, PHP_INT_MAX);
 
-		MchWpUtils::addActionHook('validate_password_reset', function(){
+		MchWpUtils::addActionHook('validate_password_reset', function($errors){
 			
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- just checking if POST vars were sent
-			if(empty($_POST) || function_exists('retrieve_password')) // we are in wp-login.php The request is for WP password reset
+			// Only the WooCommerce reset form; wp-login.php fires the same action without these fields
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the nonce, this only checks which form was sent
+			if(!isset($_POST['wc_reset_password'], $_POST['password_1']))
 				return;
 			
 			if( BasePublicModule::isRecaptchaValid() )
 				return;
-
-			wp_safe_redirect(home_url('/'));
-			exit;
+			
+			$errors->add(\InvisibleReCaptcha::PLUGIN_SLUG, __('Your entry appears to be spam!', 'invisible-recaptcha'));
+			
+			return $errors;
 
 		}, PHP_INT_MAX);
 

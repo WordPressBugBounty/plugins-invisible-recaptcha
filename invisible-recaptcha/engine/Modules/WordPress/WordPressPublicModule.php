@@ -43,6 +43,8 @@ class WordPressPublicModule extends BasePublicModule
 		{
 			$this->arrRegistrationHooksIndex[] = $this->addActionHook('register_form',             array($this, 'renderReCaptchaHolderHtmlCode'));
 			$this->arrRegistrationHooksIndex[] = $this->addActionHook('signup_extra_fields',       array($this, 'renderReCaptchaHolderHtmlCode'));
+			// wp-signup.php validates the user again on the site step, so that form needs its own token
+			$this->arrRegistrationHooksIndex[] = $this->addActionHook('signup_blogform',           array($this, 'renderReCaptchaHolderOnBlogSignupForm'));
 
 			$this->arrRegistrationHooksIndex[] =  $this->addFilterHook('registration_errors',       array($this, 'validateRegisterSingleSiteRequest'), 10, 3 );
 			$this->arrRegistrationHooksIndex[] = $this->addFilterHook('wpmu_validate_user_signup', array($this, 'validateRegisterMultiSiteRequest'), 10, 1);
@@ -84,19 +86,28 @@ class WordPressPublicModule extends BasePublicModule
 	}
 
 
+	/**
+	 * The site step of wp-signup.php creates the account, so it is protected as well.
+	 * Logged-in users adding another site go through validate_another_blog_signup(), which is not checked.
+	 */
+	public function renderReCaptchaHolderOnBlogSignupForm()
+	{
+		if(is_user_logged_in())
+			return;
+
+		$this->renderReCaptchaHolderHtmlCode();
+	}
+
 	public function validateRegisterMultiSiteRequest($results)
 	{
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- just checking stage
-		if (isset($_POST['stage']) && 'validate-blog-signup' == $_POST['stage'])
-			return $results;
-
+		// Also runs on the site step (stage "validate-blog-signup"): skipping it there let bots post that stage directly
 		if(BasePublicModule::isRecaptchaValid())
 			return $results;
 
 		empty($results['errors']) || !is_wp_error($results['errors']) ? $results['errors'] = new \WP_Error() : null;
 
-		$results['errors']->add('invalid-token', __('Registration Error!', 'invisible-recaptcha'));
+		// wp-signup.php shows only the user_name, user_email and generic error codes
+		$results['errors']->add('generic', __('Registration Error!', 'invisible-recaptcha'));
 
 		return $results;
 	}
@@ -159,6 +170,12 @@ class WordPressPublicModule extends BasePublicModule
 		if ($this->passedLoginReCaptchaOnCurrentRequest !== false) {
 			return sprintf('%s<input type="hidden" name="invisible-recaptcha-bypass" value="%s">', $before, esc_attr($this->getBypassLoginRecaptchaHash($this->passedLoginReCaptchaOnCurrentRequest)));
 		}
+		
+		$shakeAction = has_action('login_footer', 'wp_shake_js');
+		if ($shakeAction !== false) {
+			remove_action('login_footer', 'wp_shake_js', $shakeAction);
+		}
+		
 		return parent::getReCaptchaHolderHtmlCode($before);
 	}
 	

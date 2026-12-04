@@ -46,8 +46,10 @@ abstract class BaseAdminModule extends MchBaseAdminModule
 
 		foreach($arrSettingOptions as $key => &$value)
 		{
-			if( ! is_scalar($value) )
+			if( ! is_scalar($value) ) {
+				$value = null;
 				continue;
+			}
 
 			if(empty($arrDefaultValues[$key]['InputType'])){
 				$value = MchWpUtils::sanitizeText($value);

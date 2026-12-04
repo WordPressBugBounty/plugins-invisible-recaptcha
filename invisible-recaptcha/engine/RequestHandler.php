@@ -19,6 +19,25 @@ class RequestHandler
 		return self::$lastFailureReason;
 	}
 
+	/**
+	 * A failure to get a verdict from Google (as opposed to Google rejecting the token) is resolved by the
+	 * "When reCAPTCHA Cannot Be Verified" setting. The default is to fail, which is the safe choice.
+	 *
+	 * @return bool whether the request should be considered valid
+	 */
+	private static function resolveServiceError($failureReason)
+	{
+		$errorBehavior = SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_API_ERROR_BEHAVIOR);
+
+		if(SettingsAdminModule::API_ERROR_PASS === $errorBehavior){
+			self::$lastFailureReason = '';
+			return true;
+		}
+
+		self::$lastFailureReason = $failureReason;
+		return false;
+	}
+
 	public static function handleRequest()
 	{
 		
@@ -45,6 +64,8 @@ class RequestHandler
 				self::$lastFailureReason = __('Validation forced to fail by the INVISIBLE_RECAPTCHA_OVERRIDE constant.', 'invisible-recaptcha');
 			return INVISIBLE_RECAPTCHA_OVERRIDE;
 		}
+		
+		$isV3 = SettingsAdminModule::RECAPTCHA_VERSION_V3 === SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_RECAPTCHA_VERSION);
 
 		static $requestIsValid = -1;
 		if(-1 !== $requestIsValid)
@@ -57,40 +78,37 @@ class RequestHandler
 		}
 
 		$remoteResponse = wp_remote_get( add_query_arg( array(
-			'secret'   => SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_SECRET_KEY),
+			'secret'   => SettingsPublicModule::getInstance()->getOption($isV3 ? SettingsAdminModule::OPTION_SECRET_KEY_RECAPTCHAV3 : SettingsAdminModule::OPTION_SECRET_KEY),
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- validating captcha; non-persistent
 			'response' => sanitize_text_field(wp_unslash($_POST['g-recaptcha-response'])),
 			'remoteip' => MchHttpRequest::getClientIp()
 		), 'https://www.google.com/recaptcha/api/siteverify' ) );
 
 		if(is_wp_error($remoteResponse)){
-			self::$lastFailureReason = sprintf(
+			return $requestIsValid = self::resolveServiceError(sprintf(
 				// translators: %s = error message
 				__('Could not reach Google siteverify: %s', 'invisible-recaptcha'),
 				$remoteResponse->get_error_message()
-			);
-			return $requestIsValid = false;
+			));
 		}
 
 		$responseCode = wp_remote_retrieve_response_code($remoteResponse);
 		if($responseCode < 200 || $responseCode >= 300){
-			self::$lastFailureReason = sprintf(
+			return $requestIsValid = self::resolveServiceError(sprintf(
 				// translators: %d = HTTP code
 				__('Google siteverify returned HTTP %d.', 'invisible-recaptcha'),
 				$responseCode
-			);
-			return $requestIsValid = false;
+			));
 		}
 
 		$response = wp_remote_retrieve_body($remoteResponse);
 
 		if(empty($response) || !( $json = @json_decode( $response ) ) || !isset($json->success)){
-			self::$lastFailureReason = sprintf(
+			return $requestIsValid = self::resolveServiceError(sprintf(
 				// translators: %d = HTTP code
 				__('Empty or invalid response from Google siteverify (HTTP %d).', 'invisible-recaptcha'),
 				$responseCode
-			);
-			return $requestIsValid = false;
+			));
 		}
 
 		if(empty($json->success)){
@@ -101,6 +119,28 @@ class RequestHandler
 				$errorCodes
 			);
 			return $requestIsValid = false;
+		}
+
+		if($isV3){
+
+			if(!isset($json->score) || !is_numeric($json->score) || ($json->action ?? '') !== 'submit'){
+				self::$lastFailureReason = __('Google siteverify returned no score. Make sure the keys were generated for reCAPTCHA v3.', 'invisible-recaptcha');
+				return $requestIsValid = false;
+			}
+
+			$minScore = SettingsPublicModule::getInstance()->getOption(SettingsAdminModule::OPTION_MIN_SCORE);
+			$minScore = SettingsAdminModule::sanitizeMinScore(null === $minScore ? SettingsAdminModule::DEFAULT_MIN_SCORE : $minScore);
+			!has_filter('google_invre_min_score_filter') ?: $minScore = SettingsAdminModule::sanitizeMinScore(apply_filters('google_invre_min_score_filter', $minScore));
+
+			if((float)$json->score < $minScore){
+				self::$lastFailureReason = sprintf(
+					// translators: %1$s = score returned by Google, %2$s = configured minimum score
+					__('reCAPTCHA v3 score %1$s is below the minimum score of %2$s.', 'invisible-recaptcha'),
+					(float)$json->score,
+					$minScore
+				);
+				return $requestIsValid = false;
+			}
 		}
 
 		return $requestIsValid = true;

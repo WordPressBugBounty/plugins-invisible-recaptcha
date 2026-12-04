@@ -7,8 +7,11 @@ abstract class Page {
 	
 	protected $showExternalLinks = true;
 	
-	public static function maybeRegisterBerryPressAdminMenu() {
-		add_action('admin_menu', function() {
+	/**
+	 * @param string $menuHook 'admin_menu', or 'network_admin_menu' for a plugin activated network wide
+	 */
+	public static function maybeRegisterBerryPressAdminMenu($menuHook = 'admin_menu') {
+		add_action($menuHook, function() use ($menuHook) {
 			if (empty($GLOBALS['_registered_pages']['toplevel_page_berrysecure'])) {
 				$bpLabel = __('BerrySecure', 'invisible-recaptcha');
 				
@@ -23,7 +26,7 @@ abstract class Page {
 				);
 				
 				
-				add_action('admin_menu', function() {
+				add_action($menuHook, function() {
 					remove_submenu_page('berrysecure', 'berrysecure');
 					if ( apply_filters( 'google_invre_admin_menu_external_links', true ) ) {
 						$docsLabel = __('Documentation', 'invisible-recaptcha');
